@@ -1,4 +1,5 @@
 import User from "../models/User.js";
+import jwt from "jsonwebtoken"; // brings in the package that creates and signs tokens
 
 export const registerUser = async (req, res) => {
   try {
@@ -32,8 +33,13 @@ export const loginUser = async (req, res) => {
     if (!correctPassword) {
       return res.status(400).json({ message: "Incorrect email or password." });
     }
-    res.json({ message: "User found" });
-    res.json({ message: "Password correct" });
+    const payload = { _id: user._id, username: user.username }; // only non-sensitive data
+    const token = jwt.sign(payload, process.env.JWT_SECRET, {
+      expiresIn: "2h",
+    }); //creates token and stamps it with secret from .env
+    const userData = user.toObject();
+    delete userData.password;
+    res.json({ token, user: userData });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
