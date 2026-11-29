@@ -24,6 +24,9 @@ userSchema.pre("save", async function () {
 // The 10 is the salt rounds, which sets how slow (and hard to crack) the hash is.
 this.password = await bcrypt.hash(this.password, 10);
 
+userSchema.methods.isCorrectPassword = async function (password) {
+  return bcrypt.compare(password, this.password);
+};
 const User = mongoose.model("User", userSchema);
 
 export default User;
