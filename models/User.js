@@ -12,21 +12,22 @@ const userSchema = new mongoose.Schema(
       trim: true,
       match: [/.+@.+\..+/, "Must be a valid email address"],
     },
+    password: { type: String, required: true, minlength: 8 },
   },
-  { timestamp: true },
+  { timestamps: true },
 );
-// runs this code automatically right before any user is saved
-userSchema.pre("save", async function () {
-  // skips hashing if the password didn't change, so an already-hashed password never gets hashed twice
-  if (!this.isModified("password")) return;
-});
-// swaps the plain password for its hash.
-// The 10 is the salt rounds, which sets how slow (and hard to crack) the hash is.
-this.password = await bcrypt.hash(this.password, 10);
 
+// Hash the password right before saving, only if it changed
+userSchema.pre("save", async function () {
+  if (!this.isModified("password")) return;
+  this.password = await bcrypt.hash(this.password, 10);
+});
+
+// Check a typed password against the saved hash
 userSchema.methods.isCorrectPassword = async function (password) {
   return bcrypt.compare(password, this.password);
 };
+
 const User = mongoose.model("User", userSchema);
 
 export default User;
