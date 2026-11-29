@@ -9,8 +9,14 @@ export const registerUser = async (req, res) => {
         .status(400)
         .json({ message: "A user with that email already exists." });
     }
-    res.json({ message: "Email is available" });
+    const user = await User.create({ username, email, password });
+    const userData = user.toObject();
+    delete userData.password;
+    res.status(201).json(userData);
   } catch (err) {
+    if (err.name === "ValidationError") {
+      return res.status(400).json({ message: err.message });
+    }
     res.status(500).json({ message: err.message });
   }
 };
