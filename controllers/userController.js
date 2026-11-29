@@ -28,7 +28,12 @@ export const loginUser = async (req, res) => {
     if (!user) {
       return res.status(400).json({ message: "Incorrect email or password." });
     }
+    const correctPassword = await user.isCorrectPassword(password);
+    if (!correctPassword) {
+      return res.status(400).json({ message: "Incorrect email or password." });
+    }
     res.json({ message: "User found" });
+    res.json({ message: "Password correct" });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
